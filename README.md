@@ -1,45 +1,47 @@
 # claude-ui-next
 
-This is a Next.js application generated with
-[Create Fumadocs](https://github.com/fuma-nama/fumadocs).
+A local web viewer for your `~/.claude` folder, for people who use Claude Code and want to browse and edit what it has stored. It is a Next.js 16 and Fumadocs app with a Geist-only design system.
 
-Run development server:
+## Requirements
 
-```bash
-npm run dev
-# or
-pnpm dev
-# or
-yarn dev
+- Node.js 20.9 or later (the `engines` floor of Next.js 16.3)
+- Bun (`bun.lock`; there is no `packageManager` field)
+
+## Install
+
+```sh
+git clone https://github.com/jorden-parker/claude-ui-next.git
+cd claude-ui-next
+bun install
 ```
 
-Open http://localhost:3000 with your browser to see the result.
+## Run
 
-## Explore
+```sh
+bun dev
+```
 
-In the project, you can see:
+Open http://localhost:3000. For a production build, run `bun run build` and then `bun run start`.
 
-- `lib/source.ts`: Code for content source adapter, [`loader()`](https://fumadocs.dev/docs/headless/source-api) provides the interface to access your content.
-- `lib/layout.shared.tsx`: Shared options for layouts, optional but preferred to keep.
+Pages read your Claude data from disk on each request, with no database. The settings and tools pages can write to `~/.claude/settings.json`, and the write action has no authentication, so keep the server on localhost. Do not start it with `-H 0.0.0.0` on a network you do not trust.
 
-| Route                     | Description                                            |
-| ------------------------- | ------------------------------------------------------ |
-| `app/(home)`              | The route group for your landing page and other pages. |
-| `app/docs`                | The documentation layout and pages.                    |
-| `app/api/search/route.ts` | The Route Handler for search.                          |
+## Usage
 
-### Fumadocs MDX
+- `/`: lists your projects with session and memory counts.
+- `/p/[project]`: a project's memories and session transcripts (messages, thinking, tool calls and results, token usage, subagent transcripts, files changed).
+- `/global`: overview, with sub-pages for your global `CLAUDE.md`, settings, prompt history, plans, skills, plugins and hooks, and tools.
+- `/global/settings` and `/global/tools`: edit `settings.json` keys and tool permission rules. A backup is written next to the file as `settings.ui-backup.json`.
+- `/docs`: a Fumadocs docs section from `content/docs` (currently starter pages), with `/llms.txt` and `/llms-full.txt`.
 
-Collections are defined with the [Macro API](https://fumadocs.dev/docs/mdx/macro) in `lib/source.ts`.
+## Development
 
-Read the [Introduction](https://fumadocs.dev/docs/mdx) for further details.
+```sh
+bun run types:check   # next typegen && tsc --noEmit
+bun run build         # next build
+```
 
-## Learn More
+There is no test runner or linter configured. `AGENTS.md` and `DESIGN.md` describe the design rules, and `plans/` holds the implementation plans.
 
-To learn more about Next.js and Fumadocs, take a look at the following
-resources:
+## Configuration
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js
-  features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-- [Fumadocs](https://fumadocs.dev) - learn about Fumadocs
+- `CLAUDE_DIR`: the folder to read and write instead of `~/.claude`. Optional.
